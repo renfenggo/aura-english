@@ -1,0 +1,128 @@
+﻿version: '3.8'
+
+services:
+  aura-postgres:
+    image: postgres:15-alpine
+    container_name: aura-postgres
+    environment:
+      POSTGRES_DB: aura_english
+      POSTGRES_USER: aura
+      POSTGRES_PASSWORD: aura123
+      POSTGRES_INITDB_ARGS: "-E UTF8"
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./src/main/resources/db_schema.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - aura-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aura"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  aura-redis:
+    image: redis:7-alpine
+    container_name: aura-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    networks:
+      - aura-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  aura-rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: aura-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: aura
+      RABBITMQ_DEFAULT_PASS: aura123
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    networks:
+      - aura-network
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  aura-minio:
+    image: minio/minio:latest
+    container_name: aura-minio
+    environment:
+      MINIO_ROOT_USER: aura
+      MINIO_ROOT_PASSWORD: aura123456
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio-data:/data
+    networks:
+      - aura-network
+    command: server /data --console-address ":9001"
+
+  aura-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: aura-english-app
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://aura-postgres:5432/aura_english
+      SPRING_DATASOURCE_USERNAME: aura
+      SPRING_DATASOURCE_PASSWORD: aura123
+      SPRING_DATA_REDIS_HOST: aura-redis
+      SPRING_DATA_REDIS_PORT: 6379
+      SPRING_RABBITMQ_HOST: aura-rabbitmq
+      SPRING_RABBITMQ_PORT: 5672
+      SPRING_RABBITMQ_USERNAME: aura
+      SPRING_RABBITMQ_PASSWORD: aura123
+      MINIO_ENDPOINT: http://aura-minio:9000
+      MINIO_ACCESS_KEY: aura
+      MINIO_SECRET_KEY: aura123456
+      OPENAI_API_KEY: 
+      DEEPSEEK_API_KEY: 
+    ports:
+      - "8081:8081"
+    depends_on:
+      aura-postgres:
+        condition: service_healthy
+      aura-redis:
+        condition: service_healthy
+      aura-rabbitmq:
+        condition: service_healthy
+      aura-minio:
+        condition: service_started
+    networks:
+      - aura-network
+    deploy:
+      resources:
+        limits:
+          cpus: '2.0'
+          memory: 2G
+        reservations:
+          cpus: '1.0'
+          memory: 1G
+
+volumes:
+  postgres-data:
+    driver: local
+  redis-data:
+    driver: local
+  rabbitmq-data:
+    driver: local
+  minio-data:
+    driver: local
+
+networks:
+  aura-network:
+    driver: bridge

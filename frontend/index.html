@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>魔法宠物岛 - 英语单词大冒险</title>
+    <link rel="stylesheet" href="css/game.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- 加载界面 -->
+    <div id="loading-screen" class="screen active">
+        <div class="loading-content">
+            <div class="loading-logo">🏰</div>
+            <h1>魔法宠物岛</h1>
+            <p>英语单词大冒险</p>
+            <div class="loading-bar">
+                <div class="loading-progress"></div>
+            </div>
+            <p class="loading-text">正在加载游戏资源...</p>
+        </div>
+    </div>
+
+    <!-- 登录界面 -->
+    <div id="login-screen" class="screen">
+        <div class="login-container">
+            <div class="login-header">
+                <div class="logo">🏰</div>
+                <h1>魔法宠物岛</h1>
+                <p>开始你的英语冒险之旅</p>
+            </div>
+            
+            <div class="login-form">
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> 用户名</label>
+                    <input type="text" id="username" placeholder="请输入用户名">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> 密码</label>
+                    <input type="password" id="password" placeholder="请输入密码">
+                </div>
+                <button class="btn btn-primary btn-block" onclick="login()">
+                    <i class="fas fa-sign-in-alt"></i> 登录
+                </button>
+                <button class="btn btn-secondary btn-block" onclick="showRegister()">
+                    <i class="fas fa-user-plus"></i> 注册新账号
+                </button>
+            </div>
+
+            <div class="login-footer">
+                <p>选择你的年级开始学习</p>
+                <div class="grade-selector">
+                    <button class="grade-btn" onclick="selectGrade(1)">一年级</button>
+                    <button class="grade-btn" onclick="selectGrade(2)">二年级</button>
+                    <button class="grade-btn" onclick="selectGrade(3)">三年级</button>
+                    <button class="grade-btn" onclick="selectGrade(4)">四年级</button>
+                    <button class="grade-btn" onclick="selectGrade(5)">五年级</button>
+                    <button class="grade-btn" onclick="selectGrade(6)">六年级</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主界面 -->
+    <div id="main-screen" class="screen">
+        <!-- 顶部状态栏 -->
+        <div class="top-bar">
+            <div class="user-info">
+                <div class="avatar">
+                    <img src="images/avatars/default.png" alt="avatar" id="user-avatar">
+                    <div class="level-badge" id="user-level">Lv.1</div>
+                </div>
+                <div class="user-details">
+                    <div class="username" id="username-display">玩家</div>
+                    <div class="exp-bar">
+                        <div class="exp-progress" id="exp-progress"></div>
+                    </div>
+                    <div class="exp-text" id="exp-text">0 / 100</div>
+                </div>
+            </div>
+            
+            <div class="resources">
+                <div class="resource-item">
+                    <i class="fas fa-bolt"></i>
+                    <span id="stamina">100</span>
+                </div>
+                <div class="resource-item">
+                    <i class="fas fa-coins"></i>
+                    <span id="coins">0</span>
+                </div>
+                <div class="resource-item">
+                    <i class="fas fa-gem"></i>
+                    <span id="diamonds">0</span>
+                </div>
+            </div>
+
+            <div class="top-actions">
+                <button class="icon-btn" onclick="showSettings()">
+                    <i class="fas fa-cog"></i>
+                </button>
+                <button class="icon-btn" onclick="showAchievements()">
+                    <i class="fas fa-trophy"></i>
+                </button>
+                <button class="icon-btn" onclick="showLeaderboard()">
+                    <i class="fas fa-chart-line"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 宠物栏 -->
+        <div class="pet-bar">
+            <div class="pet-container">
+                <div class="pet" id="current-pet">
+                    <div class="pet-image">🐱</div>
+                    <div class="pet-name">小猫咪</div>
+                    <div class="pet-level">Lv.1</div>
+                </div>
+                <div class="pet-stats">
+                    <div class="stat">
+                        <span class="stat-label">亲密度</span>
+                        <div class="stat-bar">
+                            <div class="stat-progress" style="width: 50%"></div>
+                        </div>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">饱食度</span>
+                        <div class="stat-bar">
+                            <div class="stat-progress" style="width: 80%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <button class="btn btn-small" onclick="showPetShop()">
+                <i class="fas fa-store"></i> 宠物商店
+            </button>
+        </div>
+
+        <!-- 主菜单 -->
+        <div class="main-menu">
+            <div class="menu-section">
+                <h2><i class="fas fa-map"></i> 冒险地图</h2>
+                <div class="world-map">
+                    <div class="map-node locked" data-world="1">
+                        <div class="node-icon">🌲</div>
+                        <div class="node-name">森林村庄</div>
+                        <div class="node-stars">⭐⭐⭐</div>
+                    </div>
+                    <div class="map-node locked" data-world="2">
+                        <div class="node-icon">🏖️</div>
+                        <div class="node-name">阳光海滩</div>
+                        <div class="node-stars">⭐⭐⭐</div>
+                    </div>
+                    <div class="map-node locked" data-world="3">
+                        <div class="node-icon">🏔️</div>
+                        <div class="node-name">雪山之巅</div>
+                        <div class="node-stars">⭐⭐⭐</div>
+                    </div>
+                    <div class="map-node locked" data-world="4">
+                        <div class="node-icon">🌋</div>
+                        <div class="node-name">火山洞穴</div>
+                        <div class="node-stars">⭐⭐⭐</div>
+                    </div>
+                    <div class="map-node locked" data-world="5">
+                        <div class="node-icon">🏰</div>
+                        <div class="node-name">魔法城堡</div>
+                        <div class="node-stars">⭐⭐⭐</div>
+                    </div>
+                    <div class="map-node locked" data-world="6">
+                        <div class="node-icon">🌟</div>
+                        <div class="node-name">星空之城</div>
+                        <div class="node-stars">⭐⭐⭐</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <h2><i class="fas fa-gamepad"></i> 快速开始</h2>
+                <div class="quick-actions">
+                    <button class="action-card" onclick="startQuickGame('vocabulary')">
+                        <div class="action-icon">📚</div>
+                        <div class="action-name">单词闯关</div>
+                        <div class="action-desc">学习新单词</div>
+                    </button>
+                    <button class="action-card" onclick="startQuickGame('listening')">
+                        <div class="action-icon">🎧</div>
+                        <div class="action-name">听力训练</div>
+                        <div class="action-desc">听音识词</div>
+                    </button>
+                    <button class="action-card" onclick="startQuickGame('spelling')">
+                        <div class="action-icon">✍️</div>
+                        <div class="action-name">拼写挑战</div>
+                        <div class="action-desc">单词拼写</div>
+                    </button>
+                    <button class="action-card" onclick="startQuickGame('dialogue')">
+                        <div class="action-icon">💬</div>
+                        <div class="action-name">AI对话</div>
+                        <div class="action-desc">情景对话</div>
+                    </button>
+                </div>
+            </div>
+
+            <div class="menu-section">
+                <h2><i class="fas fa-book"></i> 我的词库</h2>
+                <div class="vocabulary-stats">
+                    <div class="stat-card">
+                        <div class="stat-number" id="total-words">0</div>
+                        <div class="stat-label">已学单词</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="mastered-words">0</div>
+                        <div class="stat-label">已掌握</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number" id="review-words">0</div>
+                        <div class="stat-label">待复习</div>
+                    </div>
+                </div>
+                <button class="btn btn-block" onclick="showVocabularyBook()">
+                    <i class="fas fa-book-open"></i> 查看词库
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 关卡选择界面 -->
+    <div id="level-select-screen" class="screen">
+        <div class="screen-header">
+            <button class="back-btn" onclick="goBack()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            <h2 id="world-title">森林村庄</h2>
+            <div class="world-progress">
+                <span id="world-stars">0</span> / <span id="world-total-stars">30</span> ⭐
+            </div>
+        </div>
+
+        <div class="level-grid" id="level-grid">
+            <!-- 关卡将通过JavaScript动态生成 -->
+        </div>
+    </div>
+
+    <!-- 游戏界面 -->
+    <div id="game-screen" class="screen">
+        <div class="game-header">
+            <div class="game-info">
+                <div class="level-info">
+                    <span id="current-level">关卡 1</span>
+                    <span class="divider">|</span>
+                    <span id="level-type">单词闯关</span>
+                </div>
+                <div class="progress-info">
+                    <span id="question-progress">1 / 10</span>
+                </div>
+            </div>
+            <div class="game-stats">
+                <div class="score-display">
+                    <i class="fas fa-star"></i>
+                    <span id="current-score">0</span>
+                </div>
+                <div class="timer-display">
+                    <i class="fas fa-clock"></i>
+                    <span id="timer">30</span>
+                </div>
+                <div class="combo-display" id="combo-display" style="display: none;">
+                    <i class="fas fa-fire"></i>
+                    <span id="combo-count">0</span> 连击
+                </div>
+            </div>
+            <button class="pause-btn" onclick="pauseGame()">
+                <i class="fas fa-pause"></i>
+            </button>
+        </div>
+
+        <div class="game-content">
+            <!-- 单词展示区 -->
+            <div class="word-display">
+                <div class="word-card">
+                    <div class="word-image" id="word-image">
+                        <img src="" alt="word image" id="word-img">
+                    </div>
+                    <div class="word-audio">
+                        <button class="audio-btn" onclick="playWordAudio()">
+                            <i class="fas fa-volume-up"></i>
+                        </button>
+                    </div>
+                    <div class="word-text" id="word-text">apple</div>
+                    <div class="word-phonetic" id="word-phonetic">/ˈæpl/</div>
+                </div>
+            </div>
+
+            <!-- 答题区域 -->
+            <div class="answer-area" id="answer-area">
+                <!-- 选择题 -->
+                <div class="choice-options" id="choice-options">
+                    <button class="choice-btn" onclick="selectAnswer(0)">苹果</button>
+                    <button class="choice-btn" onclick="selectAnswer(1)">香蕉</button>
+                    <button class="choice-btn" onclick="selectAnswer(2)">橙子</button>
+                    <button class="choice-btn" onclick="selectAnswer(3)">葡萄</button>
+                </div>
+
+                <!-- 拼写题 -->
+                <div class="spelling-input" id="spelling-input" style="display: none;">
+                    <input type="text" id="spelling-answer" placeholder="请输入单词拼写">
+                    <button class="btn btn-primary" onclick="submitSpelling()">确定</button>
+                </div>
+
+                <!-- 听力题 -->
+                <div class="listening-area" id="listening-area" style="display: none;">
+                    <button class="big-audio-btn" onclick="playListeningAudio()">
+                        <i class="fas fa-play-circle"></i>
+                        <span>点击播放</span>
+                    </button>
+                    <div class="choice-options" id="listening-options"></div>
+                </div>
+            </div>
+
+            <!-- 提示和反馈 -->
+            <div class="feedback-area" id="feedback-area" style="display: none;">
+                <div class="feedback-icon" id="feedback-icon">✓</div>
+                <div class="feedback-text" id="feedback-text">正确！</div>
+                <div class="feedback-detail" id="feedback-detail">apple = 苹果</div>
+            </div>
+
+            <!-- 宠物互动 -->
+            <div class="pet-interaction">
+                <div class="pet-avatar" id="game-pet">🐱</div>
+                <div class="pet-speech" id="pet-speech">加油！你可以的！</div>
+            </div>
+        </div>
+
+        <!-- 道具栏 -->
+        <div class="items-bar">
+            <button class="item-btn" onclick="useItem('hint')" title="提示">
+                <i class="fas fa-lightbulb"></i>
+                <span class="item-count" id="hint-count">3</span>
+            </button>
+            <button class="item-btn" onclick="useItem('skip')" title="跳过">
+                <i class="fas fa-forward"></i>
+                <span class="item-count" id="skip-count">2</span>
+            </button>
+            <button class="item-btn" onclick="useItem('time')" title="加时">
+                <i class="fas fa-clock"></i>
+                <span class="item-count" id="time-count">2</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 关卡完成界面 -->
+    <div id="level-complete-screen" class="screen">
+        <div class="complete-content">
+            <div class="complete-header">
+                <div class="complete-icon">🎉</div>
+                <h2>关卡完成！</h2>
+            </div>
+
+            <div class="complete-stats">
+                <div class="stat-row">
+                    <span class="stat-name">得分</span>
+                    <span class="stat-value" id="final-score">850</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-name">正确率</span>
+                    <span class="stat-value" id="accuracy">90%</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-name">用时</span>
+                    <span class="stat-value" id="time-used">2分30秒</span>
+                </div>
+                <div class="stat-row">
+                    <span class="stat-name">连击</span>
+                    <span class="stat-value" id="max-combo">15</span>
+                </div>
+            </div>
+
+            <div class="stars-display">
+                <div class="star" id="star1">⭐</div>
+                <div class="star" id="star2">⭐</div>
+                <div class="star" id="star3">⭐</div>
+            </div>
+
+            <div class="rewards">
+                <h3>获得奖励</h3>
+                <div class="reward-items">
+                    <div class="reward-item">
+                        <i class="fas fa-coins"></i>
+                        <span>+50</span>
+                    </div>
+                    <div class="reward-item">
+                        <i class="fas fa-bolt"></i>
+                        <span>+20 经验</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="complete-actions">
+                <button class="btn btn-primary" onclick="nextLevel()">
+                    <i class="fas fa-arrow-right"></i> 下一关
+                </button>
+                <button class="btn btn-secondary" onclick="retryLevel()">
+                    <i class="fas fa-redo"></i> 重新挑战
+                </button>
+                <button class="btn btn-outline" onclick="backToLevelSelect()">
+                    <i class="fas fa-th"></i> 关卡选择
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框 -->
+    <!-- 设置模态框 -->
+    <div id="settings-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-cog"></i> 设置</h3>
+                <button class="close-btn" onclick="closeModal('settings-modal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="setting-item">
+                    <label>音效</label>
+                    <input type="checkbox" id="sound-toggle" checked>
+                </div>
+                <div class="setting-item">
+                    <label>背景音乐</label>
+                    <input type="checkbox" id="music-toggle" checked>
+                </div>
+                <div class="setting-item">
+                    <label>音量</label>
+                    <input type="range" id="volume-slider" min="0" max="100" value="80">
+                </div>
+                <div class="setting-item">
+                    <label>自动播放音频</label>
+                    <input type="checkbox" id="auto-audio" checked>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 成就模态框 -->
+    <div id="achievements-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-trophy"></i> 成就</h3>
+                <button class="close-btn" onclick="closeModal('achievements-modal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="achievements-grid" id="achievements-grid">
+                    <!-- 成就将通过JavaScript动态生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 排行榜模态框 -->
+    <div id="leaderboard-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-chart-line"></i> 排行榜</h3>
+                <button class="close-btn" onclick="closeModal('leaderboard-modal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="leaderboard-tabs">
+                    <button class="tab-btn active" onclick="switchLeaderboard('level')">等级榜</button>
+                    <button class="tab-btn" onclick="switchLeaderboard('stars')">星星榜</button>
+                    <button class="tab-btn" onclick="switchLeaderboard('weekly')">周榜</button>
+                </div>
+                <div class="leaderboard-list" id="leaderboard-list">
+                    <!-- 排行榜将通过JavaScript动态生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 词库模态框 -->
+    <div id="vocabulary-modal" class="modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h3><i class="fas fa-book-open"></i> 我的词库</h3>
+                <button class="close-btn" onclick="closeModal('vocabulary-modal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="vocabulary-filters">
+                    <button class="filter-btn active" onclick="filterVocabulary('all')">全部</button>
+                    <button class="filter-btn" onclick="filterVocabulary('mastered')">已掌握</button>
+                    <button class="filter-btn" onclick="filterVocabulary('learning')">学习中</button>
+                    <button class="filter-btn" onclick="filterVocabulary('review')">待复习</button>
+                </div>
+                <div class="vocabulary-list" id="vocabulary-list">
+                    <!-- 单词列表将通过JavaScript动态生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 宠物商店模态框 -->
+    <div id="pet-shop-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-store"></i> 宠物商店</h3>
+                <button class="close-btn" onclick="closeModal('pet-shop-modal')">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="pet-grid" id="pet-grid">
+                    <!-- 宠物将通过JavaScript动态生成 -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 暂停模态框 -->
+    <div id="pause-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-pause"></i> 游戏暂停</h3>
+            </div>
+            <div class="modal-body">
+                <button class="btn btn-primary btn-block" onclick="resumeGame()">
+                    <i class="fas fa-play"></i> 继续游戏
+                </button>
+                <button class="btn btn-secondary btn-block" onclick="restartGame()">
+                    <i class="fas fa-redo"></i> 重新开始
+                </button>
+                <button class="btn btn-outline btn-block" onclick="quitGame()">
+                    <i class="fas fa-home"></i> 返回主菜单
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 音效 -->
+    <audio id="correct-sound" src="sounds/correct.mp3" preload="auto"></audio>
+    <audio id="wrong-sound" src="sounds/wrong.mp3" preload="auto"></audio>
+    <audio id="level-complete-sound" src="sounds/level-complete.mp3" preload="auto"></audio>
+    <audio id="button-sound" src="sounds/button.mp3" preload="auto"></audio>
+    <audio id="bgm" src="sounds/bgm.mp3" loop preload="auto"></audio>
+
+    <!-- JavaScript -->
+    <script src="js/vocabulary.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/websocket.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>

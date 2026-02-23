@@ -1,0 +1,135 @@
+spring:
+  application:
+    name: aura-english
+  
+  profiles:
+    active: dev
+  
+  datasource:
+    url: jdbc:postgresql://localhost:5432/aura_english
+    username: aura
+    password: aura123
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 30
+      minimum-idle: 10
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      connection-test-query: SELECT 1
+      leak-detection-threshold: 60000
+      pool-name: AuraEnglishHikariPool
+  
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        jdbc:
+          batch_size: 25
+          batch_versioned_data: true
+        order_inserts: true
+        order_updates: true
+        cache:
+          use_second_level_cache: true
+          use_query_cache: true
+          region:
+            factory_class: org.hibernate.cache.jcache.JCacheRegionFactory
+        javax:
+          persistence:
+            sharedCache:
+              mode: ALL
+  
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      database: 0
+      timeout: 3000ms
+      lettuce:
+        pool:
+          max-active: 20
+          max-idle: 10
+          min-idle: 5
+          max-wait: 3000ms
+        shutdown-timeout: 100ms
+  
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: aura
+    password: aura123
+    virtual-host: /
+    listener:
+      simple:
+        concurrency: 3
+        max-concurrency: 10
+        acknowledge-mode: auto
+  
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+  
+server:
+  port: 8081
+  servlet:
+    context-path: /api
+  error:
+    include-message: always
+    include-binding-errors: always
+
+jwt:
+  secret: aura-english-jwt-secret-key-2026-very-long-secret-key-for-security
+  expiration: 604800
+
+minio:
+  endpoint: http://localhost:9000
+  access-key: aura
+  secret-key: aura123456
+  bucket-name: aura-english
+
+ai:
+  deepseek:
+    api-key: ${DEEPSEEK_API_KEY:your-deepseek-api-key}
+    api-url: https://api.deepseek.com/v1/chat/completions
+    model: deepseek-chat
+    temperature: 0.7
+    max-tokens: 2000
+    timeout: 30
+  
+  baidu:
+    speech:
+      app-id: ${BAIDU_APP_ID:your-app-id}
+      api-key: ${BAIDU_API_KEY:your-api-key}
+      secret-key: ${BAIDU_SECRET_KEY:your-secret-key}
+      api-url: https://vop.baidu.com/server_api
+      token-url: https://openapi.baidu.com/oauth/2.0/token
+      timeout: 30
+
+logging:
+  level:
+    root: INFO
+    com.auraenglish: DEBUG
+    org.springframework.web: DEBUG
+    org.hibernate.SQL: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+
+knife4j:
+  enable: true
+  setting:
+    language: zh_cn
+    swagger-model-name: 实体类列表

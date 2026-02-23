@@ -1,0 +1,68 @@
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# IDE
+.idea/
+*.iws
+*.iml
+*.ipr
+.vscode/
+.settings/
+.project
+.classpath
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+log/
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+
+# Application
+application-local.yml
+application-dev.yml
+application-prod.yml
+
+# Environment
+.env
+.env.local
+.env.production
+
+# Compiled
+*.class
+*.jar
+*.war
+*.ear
+
+# Package Files
+*.nar
+*.zip
+*.tar.gz
+*.rar
+
+# JVM
+hs_err_pid*
+replay_pid*
+
+# Database
+*.db
+*.h2.db
